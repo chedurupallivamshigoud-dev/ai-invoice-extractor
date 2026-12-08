@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartDocs Invoice Verifier</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header><h1>SmartDocs Invoice Verifier</h1><p>Check supplier invoices before payment</p></header>
+<main>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+
+    <section class="stats">
+        <div><strong th:text="${invoices.size()}">0</strong>Total invoices</div>
+        <div><strong th:text="${pending}">0</strong>Waiting for review</div>
+        <div><strong th:text="${flagged}">0</strong>With warnings</div>
+    </section>
+
+    <section class="card">
+        <h2>Upload invoice (PDF)</h2>
+        <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".pdf" required>
+            <button type="submit">Upload and verify</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Invoices</h2>
+        <p th:if="${invoices.isEmpty()}">No invoices yet.</p>
+        <table th:unless="${invoices.isEmpty()}">
+            <tr><th>ID</th><th>Supplier</th><th>Invoice no.</th><th>Total</th><th>Warnings</th><th>Status</th><th></th></tr>
+            <tr th:each="i : ${invoices}">
+                <td th:text="${i.id}"></td>
+                <td th:text="${i.supplierName ?: '(missing)'}"></td>
+                <td th:text="${i.invoiceNumber ?: '(missing)'}"></td>
+                <td th:text="${i.total != null ? i.total : '(missing)'}"></td>
+                <td><span th:class="${i.issueList.isEmpty()} ? 'badge ok' : 'badge warn'" th:text="${i.issueList.size()}"></span></td>
+                <td th:text="${i.status}"></td>
+                <td><a th:href="@{/invoices/{id}(id=${i.id})}">Open</a></td>
+            </tr>
+        </table>
+    </section>
+</main>
+</body>
+</html>

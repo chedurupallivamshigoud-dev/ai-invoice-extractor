@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice review</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<header><h1 th:text="'Invoice record #' + ${invoice.id}"></h1><p><a th:href="@{/}">Back to dashboard</a></p></header>
+<main>
+    <p class="message" th:if="${message}" th:text="${message}"></p>
+
+    <section class="card">
+        <h2>Extracted details</h2>
+        <table>
+            <tr><th>File</th><td th:text="${invoice.fileName}"></td></tr>
+            <tr><th>Supplier</th><td th:text="${invoice.supplierName ?: '(missing)'}"></td></tr>
+            <tr><th>Invoice number</th><td th:text="${invoice.invoiceNumber ?: '(missing)'}"></td></tr>
+            <tr><th>Invoice date</th><td th:text="${invoice.invoiceDate != null ? invoice.invoiceDate : '(missing)'}"></td></tr>
+            <tr><th>Subtotal</th><td th:text="${invoice.subtotal != null ? invoice.subtotal : '(missing)'}"></td></tr>
+            <tr><th>Tax</th><td th:text="${invoice.tax != null ? invoice.tax : '(missing)'}"></td></tr>
+            <tr><th>Total</th><td th:text="${invoice.total != null ? invoice.total : '(missing)'}"></td></tr>
+            <tr><th>Read by</th><td th:text="${invoice.extractionMethod}"></td></tr>
+            <tr><th>Status</th><td th:text="${invoice.status}"></td></tr>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>Warnings</h2>
+        <p class="badge ok" th:if="${invoice.issueList.isEmpty()}">No problems found. Human review is still required.</p>
+        <ul class="issues"><li th:each="issue : ${invoice.issueList}" th:text="${issue}"></li></ul>
+    </section>
+
+    <section class="card" th:if="${invoice.status.name() == 'PENDING_REVIEW'}">
+        <h2>Human review</h2>
+        <p>Approving only records your decision. This system never makes payments.</p>
+        <form th:action="@{/invoices/{id}/review(id=${invoice.id})}" method="post">
+            <input type="text" name="reviewer" placeholder="Your name" required>
+            <textarea name="note" placeholder="Note (required to approve an invoice with warnings)"></textarea>
+            <button type="submit" name="decision" value="APPROVED">Approve</button>
+            <button type="submit" name="decision" value="REJECTED" class="reject">Reject</button>
+        </form>
+    </section>
+
+    <section class="card" th:unless="${invoice.status.name() == 'PENDING_REVIEW'}">
+        <h2>Review decision</h2>
+        <p th:text="${invoice.status} + ' by ' + ${invoice.reviewer} + ' at ' + ${invoice.reviewedAt}"></p>
+        <p th:text="${invoice.reviewNote}"></p>
+    </section>
+</main>
+</body>
+</html>
